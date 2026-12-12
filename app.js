@@ -120,21 +120,7 @@ async function publicarCommitUnico(token, fotoBase64, texto) {
 
   const treeItems = [];
 
-  // 3. Crear blob de foto si existe
-  if (fotoBase64) {
-    const blobFoto = await ghFetch('/git/blobs', token, {
-      method: 'POST',
-      body: JSON.stringify({ content: fotoBase64, encoding: 'base64' })
-    });
-    treeItems.push({
-      path: 'img/sugerencias/sugerencia.jpg',
-      mode: '100644',
-      type: 'blob',
-      sha: blobFoto.sha
-    });
-  }
-
-  // 4. Crear blob de texto si existe
+  // 3. Crear blob de texto primero (ligero e inmediato)
   if (texto) {
     const blobTexto = await ghFetch('/git/blobs', token, {
       method: 'POST',
@@ -145,6 +131,23 @@ async function publicarCommitUnico(token, fotoBase64, texto) {
       mode: '100644',
       type: 'blob',
       sha: blobTexto.sha
+    });
+  }
+
+  // 4. Crear blob de foto después (con 1s de margen si hubo texto)
+  if (fotoBase64) {
+    if (texto) {
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    const blobFoto = await ghFetch('/git/blobs', token, {
+      method: 'POST',
+      body: JSON.stringify({ content: fotoBase64, encoding: 'base64' })
+    });
+    treeItems.push({
+      path: 'img/sugerencias/sugerencia.jpg',
+      mode: '100644',
+      type: 'blob',
+      sha: blobFoto.sha
     });
   }
 
