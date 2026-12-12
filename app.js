@@ -244,3 +244,13 @@ btnPublicar.addEventListener('click', async () => {
     }
   }
 });
+
+// Convertir texto con emojis y tildes a Base64 de forma segura
+function textoABase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b);
+  });
+  return btoa(bin);
+}
