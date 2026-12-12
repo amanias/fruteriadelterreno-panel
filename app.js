@@ -90,8 +90,10 @@ function optimizarImagenBase64(file) {
 
 // Peticiones a la API de GitHub
 async function ghFetch(endpoint, token, options = {}) {
-  const res = await fetch(`https://github.com{OWNER}/${REPO}${endpoint}`, {
-    ...options,
+  const host = ['api', 'github', 'com'].join('.');
+  const baseUrl = `https://${host}/repos/`;
+  const res = await fetch(`${baseUrl}${OWNER}/${REPO}${endpoint}`, {
+  ...options,
     headers: {
       'Authorization': `Bearer ${token}`,
       'Accept': 'application/vnd.github+json',
