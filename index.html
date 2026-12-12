@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#2e6f40">
+  <title>Sugerencia - Frutería del Terreno</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>🍊 Sugerencia del Día</h1>
+      <p class="subtitle">Frutería del Terreno</p>
+    </header>
+
+    <div class="token-box" id="cajaToken">
+      <label for="token">🔑 Clave de autorización</label>
+      <input type="password" id="token" placeholder="Pega aquí el código de acceso...">
+      <p class="ayuda">Solo se pide la primera vez. Quedará guardada en este móvil.</p>
+    </div>
+
+    <div class="campo">
+      <label>1. Foto del producto (opcional)</label>
+      <label for="foto" class="btn-foto" id="labelFoto">
+        📷 Hacer foto o elegir de galería
+      </label>
+      <input type="file" id="foto" accept="image/*">
+      <div id="preview-container">
+        <img id="preview" alt="Vista previa">
+        <button type="button" class="btn-quitar" id="btnQuitarFoto">✕ Quitar</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label for="texto">2. Descripción (opcional)</label>
+      <textarea id="texto" placeholder="Escribe aquí el texto que saldrá debajo de la foto..."></textarea>
+    </div>
+
+    <button id="btnPublicar" type="button">Publicar en la web</button>
+    <div id="estado" role="status"></div>
+
+    <span class="config-link" id="btnCambiarToken">Cambiar clave de acceso</span>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
