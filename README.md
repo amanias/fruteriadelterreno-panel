@@ -1,2 +1,2 @@
 # fruteriadelterreno-panel
-Panel de la Administracion para el Domino de Producción de la Frutería
+Panel de la Administración para el Domino de Producción de la Frutería
