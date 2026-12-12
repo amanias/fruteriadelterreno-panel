@@ -138,7 +138,7 @@ async function publicarCommitUnico(token, fotoBase64, texto) {
   if (texto) {
     const blobTexto = await ghFetch('/git/blobs', token, {
       method: 'POST',
-      body: JSON.stringify({ content: texto, encoding: 'utf-8' })
+      body: JSON.stringify({ content: textoABase64(texto), encoding: 'base64' })
     });
     treeItems.push({
       path: 'img/sugerencias/descripcion.txt',
