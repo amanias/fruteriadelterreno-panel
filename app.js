@@ -257,3 +257,10 @@ function textoABase64(str) {
   });
   return btoa(bin);
 }
+
+// Registrar service worker para PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js');
+  });
+}
