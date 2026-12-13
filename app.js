@@ -6,8 +6,8 @@ const URL_PRODUCCION = 'https://fruteriadelterreno.com';
 
 const inputToken = document.getElementById('token');
 const cajaToken = document.getElementById('cajaToken');
+const inputCamara = document.getElementById('camara');
 const inputFoto = document.getElementById('foto');
-const labelFoto = document.getElementById('labelFoto');
 const previewContainer = document.getElementById('preview-container');
 const preview = document.getElementById('preview');
 const btnQuitarFoto = document.getElementById('btnQuitarFoto');
@@ -17,23 +17,21 @@ const estado = document.getElementById('estado');
 const btnCambiarToken = document.getElementById('btnCambiarToken');
 
 let enviando = false;
+let archivoSeleccionado = null;
 
-// Activar botón solo si hay foto o texto
 function actualizarEstadoBoton() {
   if (enviando) return;
-  const hayContenido = (inputFoto.files && inputFoto.files.length > 0) || inputTexto.value.trim().length > 0;
+  const hayContenido = Boolean(archivoSeleccionado) || inputTexto.value.trim().length > 0;
   btnPublicar.disabled = !hayContenido;
-  btnPublicar.style.opacity = hayContenido ? '1' : '0.45';
-  btnPublicar.style.cursor = hayContenido ? 'pointer' : 'not-allowed';
 }
 
-// Limpiar formulario por completo al abrir o volver atrás en el móvil
 function limpiarFormulario() {
   enviando = false;
+  archivoSeleccionado = null;
+  inputCamara.value = '';
   inputFoto.value = '';
   preview.src = '';
   previewContainer.style.display = 'none';
-  labelFoto.textContent = '📷 Hacer foto o elegir de galería';
   inputTexto.value = '';
   estado.style.display = 'none';
   btnPublicar.textContent = 'Publicar en la web';
@@ -43,7 +41,6 @@ function limpiarFormulario() {
 window.addEventListener('pageshow', limpiarFormulario);
 limpiarFormulario();
 
-// Comprobar si ya hay una clave guardada
 const tokenGuardado = localStorage.getItem(STORAGE_KEY);
 if (tokenGuardado) {
   inputToken.value = tokenGuardado;
@@ -59,21 +56,23 @@ btnCambiarToken.addEventListener('click', () => {
 
 inputTexto.addEventListener('input', actualizarEstadoBoton);
 
-inputFoto.addEventListener('change', () => {
-  const file = inputFoto.files[0];
-  if (file) {
-    preview.src = URL.createObjectURL(file);
-    previewContainer.style.display = 'block';
-    labelFoto.textContent = '🔄 Cambiar foto seleccionada';
-  }
+function gestionarArchivo(file) {
+  if (!file) return;
+  archivoSeleccionado = file;
+  preview.src = URL.createObjectURL(file);
+  previewContainer.style.display = 'block';
   actualizarEstadoBoton();
-});
+}
+
+inputCamara.addEventListener('change', () => gestionarArchivo(inputCamara.files[0]));
+inputFoto.addEventListener('change', () => gestionarArchivo(inputFoto.files[0]));
 
 btnQuitarFoto.addEventListener('click', () => {
+  archivoSeleccionado = null;
+  inputCamara.value = '';
   inputFoto.value = '';
   preview.src = '';
   previewContainer.style.display = 'none';
-  labelFoto.textContent = '📷 Hacer foto o elegir de galería';
   actualizarEstadoBoton();
 });
 
@@ -83,7 +82,6 @@ function mostrarEstado(mensaje, tipo) {
   estado.style.display = 'block';
 }
 
-// Optimizar imagen en el móvil antes de subir (máx 1400px, calidad 0.88)
 function optimizarImagenBase64(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -117,7 +115,6 @@ function optimizarImagenBase64(file) {
   });
 }
 
-// Peticiones a la API de GitHub
 async function ghFetch(endpoint, token, options = {}) {
   const host = ['api', 'github', 'com'].join('.');
   const baseUrl = `https://${host}/repos/`;
@@ -137,7 +134,6 @@ async function ghFetch(endpoint, token, options = {}) {
   return res.json();
 }
 
-// Subir todo junto en UN SOLO COMMIT atómico
 async function publicarCommitUnico(token, fotoBase64, texto) {
   const refData = await ghFetch(`/git/ref/heads/${BRANCH}`, token);
   const ultimoCommitSha = refData.object.sha;
@@ -203,7 +199,7 @@ btnPublicar.addEventListener('click', async () => {
   if (enviando) return;
 
   const token = inputToken.value.trim();
-  const file = inputFoto.files[0];
+  const file = archivoSeleccionado;
   const texto = inputTexto.value.trim();
 
   if (!token) {
@@ -214,7 +210,6 @@ btnPublicar.addEventListener('click', async () => {
 
   enviando = true;
   btnPublicar.disabled = true;
-  btnPublicar.style.opacity = '0.7';
   btnPublicar.textContent = '⏳ Subiendo... No cierres';
   mostrarEstado('Preparando y enviando a la web...', 'info');
 
@@ -226,12 +221,10 @@ btnPublicar.addEventListener('click', async () => {
 
     await publicarCommitUnico(token, fotoBase64, texto);
 
-    // Guardar clave si funcionó
     localStorage.setItem(STORAGE_KEY, token);
     cajaToken.style.display = 'none';
     btnCambiarToken.style.display = 'block';
 
-    // Dejamos foto y texto visibles para repasar durante 33s
     let segundos = 33;
     mostrarEstado(`✅ ¡Publicado! Repasa tu anuncio; abriendo la web en ${segundos}s...`, 'ok');
 
@@ -262,7 +255,6 @@ btnPublicar.addEventListener('click', async () => {
   }
 });
 
-// Convertir texto con emojis y tildes a Base64 de forma segura
 function textoABase64(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = '';

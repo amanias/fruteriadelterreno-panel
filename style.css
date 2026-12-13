@@ -10,7 +10,7 @@ body {
   padding: 16px;
   display: flex;
   justify-content: center;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .app {
@@ -20,7 +20,7 @@ body {
   padding: 24px 20px;
   border-radius: 20px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-  align-self: flex-start;
+  margin: auto;
 }
 
 header {
@@ -52,6 +52,11 @@ label {
   color: #374151;
 }
 
+.foto-acciones {
+  display: flex;
+  gap: 10px;
+}
+
 .btn-foto {
   display: flex;
   align-items: center;
@@ -67,6 +72,7 @@ label {
   font-weight: 700;
   cursor: pointer;
   text-align: center;
+  margin-bottom: 0;
 }
 
 input[type="file"] {
