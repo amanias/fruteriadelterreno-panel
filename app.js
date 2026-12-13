@@ -27,7 +27,21 @@ function actualizarEstadoBoton() {
   btnPublicar.style.cursor = hayContenido ? 'pointer' : 'not-allowed';
 }
 
-actualizarEstadoBoton();
+// Limpiar formulario por completo al abrir o volver atrás en el móvil
+function limpiarFormulario() {
+  enviando = false;
+  inputFoto.value = '';
+  preview.src = '';
+  previewContainer.style.display = 'none';
+  labelFoto.textContent = '📷 Hacer foto o elegir de galería';
+  inputTexto.value = '';
+  estado.style.display = 'none';
+  btnPublicar.textContent = 'Publicar en la web';
+  actualizarEstadoBoton();
+}
+
+window.addEventListener('pageshow', limpiarFormulario);
+limpiarFormulario();
 
 // Comprobar si ya hay una clave guardada
 const tokenGuardado = localStorage.getItem(STORAGE_KEY);
@@ -217,8 +231,8 @@ btnPublicar.addEventListener('click', async () => {
     cajaToken.style.display = 'none';
     btnCambiarToken.style.display = 'block';
 
-    // Dejamos la foto y el texto en pantalla para que lo repase durante los 60s
-    let segundos = 60;
+    // Dejamos foto y texto visibles para repasar durante 33s
+    let segundos = 33;
     mostrarEstado(`✅ ¡Publicado! Repasa tu anuncio; abriendo la web en ${segundos}s...`, 'ok');
 
     const intervalo = setInterval(() => {
@@ -228,8 +242,7 @@ btnPublicar.addEventListener('click', async () => {
 
       if (segundos <= 0) {
         clearInterval(intervalo);
-        // Redirige directamente a producción saltándose la caché del móvil
-        window.location.href = `${URL_PRODUCCION}?v=${Date.now()}`;
+        window.location.href = URL_PRODUCCION;
       }
     }, 1000);
 
