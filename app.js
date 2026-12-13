@@ -2,6 +2,7 @@ const OWNER = 'amanias';
 const REPO = 'fruteriadelterreno';
 const BRANCH = 'main';
 const STORAGE_KEY = 'gh_pat_fruteria_v1';
+const URL_PRODUCCION = 'https://fruteriadelterreno.com';
 
 const inputToken = document.getElementById('token');
 const cajaToken = document.getElementById('cajaToken');
@@ -17,6 +18,17 @@ const btnCambiarToken = document.getElementById('btnCambiarToken');
 
 let enviando = false;
 
+// Activar botón solo si hay foto o texto
+function actualizarEstadoBoton() {
+  if (enviando) return;
+  const hayContenido = (inputFoto.files && inputFoto.files.length > 0) || inputTexto.value.trim().length > 0;
+  btnPublicar.disabled = !hayContenido;
+  btnPublicar.style.opacity = hayContenido ? '1' : '0.45';
+  btnPublicar.style.cursor = hayContenido ? 'pointer' : 'not-allowed';
+}
+
+actualizarEstadoBoton();
+
 // Comprobar si ya hay una clave guardada
 const tokenGuardado = localStorage.getItem(STORAGE_KEY);
 if (tokenGuardado) {
@@ -31,7 +43,8 @@ btnCambiarToken.addEventListener('click', () => {
   inputToken.focus();
 });
 
-// Mostrar vista previa de la foto seleccionada
+inputTexto.addEventListener('input', actualizarEstadoBoton);
+
 inputFoto.addEventListener('change', () => {
   const file = inputFoto.files[0];
   if (file) {
@@ -39,6 +52,7 @@ inputFoto.addEventListener('change', () => {
     previewContainer.style.display = 'block';
     labelFoto.textContent = '🔄 Cambiar foto seleccionada';
   }
+  actualizarEstadoBoton();
 });
 
 btnQuitarFoto.addEventListener('click', () => {
@@ -46,6 +60,7 @@ btnQuitarFoto.addEventListener('click', () => {
   preview.src = '';
   previewContainer.style.display = 'none';
   labelFoto.textContent = '📷 Hacer foto o elegir de galería';
+  actualizarEstadoBoton();
 });
 
 function mostrarEstado(mensaje, tipo) {
@@ -93,7 +108,7 @@ async function ghFetch(endpoint, token, options = {}) {
   const host = ['api', 'github', 'com'].join('.');
   const baseUrl = `https://${host}/repos/`;
   const res = await fetch(`${baseUrl}${OWNER}/${REPO}${endpoint}`, {
-  ...options,
+    ...options,
     headers: {
       'Authorization': `Bearer ${token}`,
       'Accept': 'application/vnd.github+json',
@@ -108,19 +123,16 @@ async function ghFetch(endpoint, token, options = {}) {
   return res.json();
 }
 
-// Subir todo junto en UN SOLO COMMIT atómico (Git Data API)
+// Subir todo junto en UN SOLO COMMIT atómico
 async function publicarCommitUnico(token, fotoBase64, texto) {
-  // 1. Obtener referencia actual de main
   const refData = await ghFetch(`/git/ref/heads/${BRANCH}`, token);
   const ultimoCommitSha = refData.object.sha;
 
-  // 2. Obtener el árbol base del último commit
   const commitData = await ghFetch(`/git/commits/${ultimoCommitSha}`, token);
   const baseTreeSha = commitData.tree.sha;
 
   const treeItems = [];
 
-  // 3. Crear blob de texto primero (ligero e inmediato)
   if (texto) {
     const blobTexto = await ghFetch('/git/blobs', token, {
       method: 'POST',
@@ -134,7 +146,6 @@ async function publicarCommitUnico(token, fotoBase64, texto) {
     });
   }
 
-  // 4. Crear blob de foto después (con 1s de margen si hubo texto)
   if (fotoBase64) {
     if (texto) {
       await new Promise((r) => setTimeout(r, 1000));
@@ -151,7 +162,6 @@ async function publicarCommitUnico(token, fotoBase64, texto) {
     });
   }
 
-  // 5. Crear nuevo árbol con los archivos
   const nuevoTree = await ghFetch('/git/trees', token, {
     method: 'POST',
     body: JSON.stringify({
@@ -160,7 +170,6 @@ async function publicarCommitUnico(token, fotoBase64, texto) {
     })
   });
 
-  // 6. Crear el commit único
   const nuevoCommit = await ghFetch('/git/commits', token, {
     method: 'POST',
     body: JSON.stringify({
@@ -170,7 +179,6 @@ async function publicarCommitUnico(token, fotoBase64, texto) {
     })
   });
 
-  // 7. Apuntar main al nuevo commit (dispara la GitHub Action una sola vez)
   await ghFetch(`/git/refs/heads/${BRANCH}`, token, {
     method: 'PATCH',
     body: JSON.stringify({ sha: nuevoCommit.sha })
@@ -188,12 +196,11 @@ btnPublicar.addEventListener('click', async () => {
     cajaToken.style.display = 'block';
     return mostrarEstado('⚠️ Introduce primero la clave de autorización.', 'err');
   }
-  if (!file && !texto) {
-    return mostrarEstado('⚠️ Añade una foto o escribe una descripción antes de publicar.', 'err');
-  }
+  if (!file && !texto) return;
 
   enviando = true;
   btnPublicar.disabled = true;
+  btnPublicar.style.opacity = '0.7';
   btnPublicar.textContent = '⏳ Subiendo... No cierres';
   mostrarEstado('Preparando y enviando a la web...', 'info');
 
@@ -210,33 +217,27 @@ btnPublicar.addEventListener('click', async () => {
     cajaToken.style.display = 'none';
     btnCambiarToken.style.display = 'block';
 
-    // Limpiar formulario
-    inputFoto.value = '';
-    preview.src = '';
-    previewContainer.style.display = 'none';
-    labelFoto.textContent = '📷 Hacer foto o elegir de galería';
-    inputTexto.value = '';
+    // Dejamos la foto y el texto en pantalla para que lo repase durante los 60s
+    let segundos = 60;
+    mostrarEstado(`✅ ¡Publicado! Repasa tu anuncio; abriendo la web en ${segundos}s...`, 'ok');
 
-    mostrarEstado('✅ ¡Publicado! En 1 o 2 minutos aparecerá actualizado en fruteriadelterreno.com.', 'ok');
-
-    // Tiempo de enfriamiento de 15s para evitar doble envío accidental
-    let segundos = 15;
     const intervalo = setInterval(() => {
-      btnPublicar.textContent = `Espera ${segundos}s...`;
       segundos--;
-      if (segundos < 0) {
+      btnPublicar.textContent = `Abriendo web en ${segundos}s...`;
+      mostrarEstado(`✅ ¡Publicado! Repasa tu anuncio; abriendo la web en ${segundos}s...`, 'ok');
+
+      if (segundos <= 0) {
         clearInterval(intervalo);
-        btnPublicar.disabled = false;
-        btnPublicar.textContent = 'Publicar en la web';
-        enviando = false;
+        // Redirige directamente a producción saltándose la caché del móvil
+        window.location.href = `${URL_PRODUCCION}?v=${Date.now()}`;
       }
     }, 1000);
 
   } catch (err) {
     console.error(err);
     enviando = false;
-    btnPublicar.disabled = false;
     btnPublicar.textContent = 'Publicar en la web';
+    actualizarEstadoBoton();
 
     if (err.message.includes('Bad credentials') || err.message.includes('401')) {
       localStorage.removeItem(STORAGE_KEY);
