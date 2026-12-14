@@ -183,48 +183,44 @@ textarea {
 .acciones-principales button {
   width: 100%;
   padding: 15px;
-  border: 1.5px solid transparent;
+  border: none;
   border-radius: 14px;
   font-size: 1.05rem;
   font-weight: 700;
+  color: #ffffff;
   cursor: pointer;
-  transition: transform 0.1s, background-color 0.2s, color 0.2s, border-color 0.2s;
+  transition: transform 0.1s, opacity 0.2s, box-shadow 0.2s, background-color 0.2s;
 }
 
 .acciones-principales button:active:not(:disabled) {
   transform: scale(0.98);
 }
 
-.acciones-principales button:disabled {
-  background: #e5e7eb;
-  color: #9ca3af;
-  border-color: #d1d5db;
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-#btnPublicar:not(:disabled) {
+#btnPublicar {
   background: #2e6f40;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(46, 111, 64, 0.25);
+  box-shadow: 0 4px 12px rgba(46, 111, 64, 0.28);
 }
 
-#btnPublicar.btn-ver-web:not(:disabled) {
+#btnPublicar.btn-ver-web {
   background: #d4c153;
   color: #1f2937;
   box-shadow: 0 4px 12px rgba(212, 193, 83, 0.45);
 }
 
-.btn-secundario:not(:disabled) {
-  background: #e0f2fe;
-  color: #0369a1;
-  border-color: #bae6fd;
+.btn-secundario {
+  background: #0ea5e9;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
 }
 
-.btn-cerrar:not(:disabled) {
-  background: #fee2e2;
-  color: #991b1b;
-  border-color: #fecaca;
+.btn-cerrar {
+  background: #dc2626;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+}
+
+.acciones-principales button:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 .token-box {
