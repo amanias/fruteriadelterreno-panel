@@ -68,7 +68,6 @@ label {
   border: 2px dashed #2e6f40;
   border-radius: 14px;
   cursor: pointer;
-  margin-bottom: 0;
   transition: opacity 0.2s, transform 0.1s;
 }
 
@@ -184,12 +183,12 @@ textarea {
 .acciones-principales button {
   width: 100%;
   padding: 15px;
-  border: none;
+  border: 1.5px solid transparent;
   border-radius: 14px;
   font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.1s, background 0.2s, opacity 0.2s;
+  transition: transform 0.1s, background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .acciones-principales button:active:not(:disabled) {
@@ -197,33 +196,35 @@ textarea {
 }
 
 .acciones-principales button:disabled {
-  background: #d1d5db;
-  color: #6b7280;
+  background: #e5e7eb;
+  color: #9ca3af;
+  border-color: #d1d5db;
   box-shadow: none;
   cursor: not-allowed;
 }
 
-#btnPublicar {
+#btnPublicar:not(:disabled) {
   background: #2e6f40;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(46, 111, 64, 0.25);
 }
 
-#btnPublicar.btn-ver-web {
+#btnPublicar.btn-ver-web:not(:disabled) {
   background: #d4c153;
   color: #1f2937;
   box-shadow: 0 4px 12px rgba(212, 193, 83, 0.45);
 }
 
-.btn-secundario {
-  background: #f3f4f6;
-  color: #374151;
-  border: 1.5px solid #d1d5db !important;
+.btn-secundario:not(:disabled) {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #bae6fd;
 }
 
-.btn-cerrar {
+.btn-cerrar:not(:disabled) {
   background: #fee2e2;
   color: #991b1b;
+  border-color: #fecaca;
 }
 
 .token-box {
