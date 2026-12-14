@@ -301,20 +301,18 @@ btnPublicar.addEventListener('click', async () => {
     btnCambiarToken.style.display = 'block';
 
     let transcurridos = 0;
-    mostrarEstado(`✅ ¡Enviado! Repasa tu anuncio mientras se publica (0s)...`, 'ok');
+    mostrarEstado(`✅ ¡Enviado! Repasa tu anuncio mientras se publica.`, 'ok');
     btnPublicar.textContent = '⏳ Publicando (0s)...';
 
     intervaloVigilante = setInterval(async () => {
       transcurridos++;
       btnPublicar.textContent = `⏳ Publicando (${transcurridos}s)...`;
 
-      if (transcurridos <= 33) {
-        mostrarEstado(`✅ ¡Enviado! Repasa tu anuncio mientras se publica (${transcurridos}s)...`, 'ok');
-      } else {
+      if (transcurridos === 34) {
         btnCerrar.disabled = false;
         btnLimpiar.textContent = 'Modificar';
         mostrarEstado(
-          `⏳ Parece estar tardando más de lo debido (${transcurridos}s). Puedes cerrar tu aplicación y ya te avisaremos cuando esté publicado.`,
+          '⏳ ¡Parece estar tardando más de lo debido!!!\n\nPuedes cerrar tu aplicación y ya te avisaremos cuando esté publicado.',
           'info'
         );
       }

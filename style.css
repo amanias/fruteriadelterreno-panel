@@ -154,6 +154,7 @@ textarea {
   font-size: 0.95rem;
   display: none;
   line-height: 1.4;
+  white-space: pre-line;
 }
 
 .ok {
