@@ -8,25 +8,74 @@ const inputToken = document.getElementById('token');
 const cajaToken = document.getElementById('cajaToken');
 const inputCamara = document.getElementById('camara');
 const inputFoto = document.getElementById('foto');
+const fotoAcciones = document.querySelector('.foto-acciones');
 const previewContainer = document.getElementById('preview-container');
 const preview = document.getElementById('preview');
 const btnQuitarFoto = document.getElementById('btnQuitarFoto');
 const inputTexto = document.getElementById('texto');
 const btnPublicar = document.getElementById('btnPublicar');
+const btnLimpiar = document.getElementById('btnLimpiar');
+const btnCerrar = document.getElementById('btnCerrar');
 const estado = document.getElementById('estado');
 const btnCambiarToken = document.getElementById('btnCambiarToken');
 
-let enviando = false;
+let estadoApp = 'INICIAL'; // INICIAL | EDITANDO | PUBLICANDO | PUBLICADO
 let archivoSeleccionado = null;
+let intervaloVigilante = null;
 
-function actualizarEstadoBoton() {
-  if (enviando) return;
-  const hayContenido = Boolean(archivoSeleccionado) || inputTexto.value.trim().length > 0;
-  btnPublicar.disabled = !hayContenido;
+function bloquearCampos(bloquear) {
+  inputTexto.disabled = bloquear;
+  btnQuitarFoto.style.display = bloquear ? 'none' : 'block';
+  if (bloquear) {
+    fotoAcciones.classList.add('foto-bloqueada');
+  } else {
+    fotoAcciones.classList.remove('foto-bloqueada');
+  }
 }
 
-function limpiarFormulario() {
-  enviando = false;
+function sincronizarInterfaz() {
+  const hayContenido = Boolean(archivoSeleccionado) || inputTexto.value.trim().length > 0;
+
+  if (estadoApp === 'INICIAL' || estadoApp === 'EDITANDO') {
+    bloquearCampos(false);
+    btnPublicar.classList.remove('btn-ver-web');
+    btnPublicar.textContent = 'Publicar en la web';
+    btnLimpiar.textContent = 'Limpiar formulario';
+
+    if (hayContenido) {
+      estadoApp = 'EDITANDO';
+      btnPublicar.disabled = false;
+      btnLimpiar.disabled = false;
+      btnCerrar.disabled = true;
+    } else {
+      estadoApp = 'INICIAL';
+      btnPublicar.disabled = true;
+      btnLimpiar.disabled = true;
+      btnCerrar.disabled = false;
+    }
+  } else if (estadoApp === 'PUBLICANDO') {
+    bloquearCampos(true);
+    btnPublicar.classList.remove('btn-ver-web');
+    btnPublicar.disabled = true;
+    btnLimpiar.textContent = 'Limpiar formulario';
+    btnLimpiar.disabled = true;
+    btnCerrar.disabled = true;
+  } else if (estadoApp === 'PUBLICADO') {
+    bloquearCampos(true);
+    btnPublicar.classList.add('btn-ver-web');
+    btnPublicar.textContent = '👀 Ver en la web';
+    btnPublicar.disabled = false;
+    btnLimpiar.textContent = 'Modificar';
+    btnLimpiar.disabled = false;
+    btnCerrar.disabled = false;
+  }
+}
+
+function limpiarFormularioCompleto() {
+  if (intervaloVigilante) {
+    clearInterval(intervaloVigilante);
+    intervaloVigilante = null;
+  }
   archivoSeleccionado = null;
   inputCamara.value = '';
   inputFoto.value = '';
@@ -34,12 +83,12 @@ function limpiarFormulario() {
   previewContainer.style.display = 'none';
   inputTexto.value = '';
   estado.style.display = 'none';
-  btnPublicar.textContent = 'Publicar en la web';
-  actualizarEstadoBoton();
+  estadoApp = 'INICIAL';
+  sincronizarInterfaz();
 }
 
-window.addEventListener('pageshow', limpiarFormulario);
-limpiarFormulario();
+window.addEventListener('pageshow', limpiarFormularioCompleto);
+limpiarFormularioCompleto();
 
 const tokenGuardado = localStorage.getItem(STORAGE_KEY);
 if (tokenGuardado) {
@@ -54,14 +103,18 @@ btnCambiarToken.addEventListener('click', () => {
   inputToken.focus();
 });
 
-inputTexto.addEventListener('input', actualizarEstadoBoton);
+inputTexto.addEventListener('input', () => {
+  if (estadoApp === 'INICIAL' || estadoApp === 'EDITANDO') {
+    sincronizarInterfaz();
+  }
+});
 
 function gestionarArchivo(file) {
   if (!file) return;
   archivoSeleccionado = file;
   preview.src = URL.createObjectURL(file);
   previewContainer.style.display = 'block';
-  actualizarEstadoBoton();
+  sincronizarInterfaz();
 }
 
 inputCamara.addEventListener('change', () => gestionarArchivo(inputCamara.files[0]));
@@ -73,7 +126,22 @@ btnQuitarFoto.addEventListener('click', () => {
   inputFoto.value = '';
   preview.src = '';
   previewContainer.style.display = 'none';
-  actualizarEstadoBoton();
+  sincronizarInterfaz();
+});
+
+btnLimpiar.addEventListener('click', () => {
+  if (estadoApp === 'PUBLICADO') {
+    estado.style.display = 'none';
+    estadoApp = 'EDITANDO';
+    sincronizarInterfaz();
+  } else {
+    limpiarFormularioCompleto();
+  }
+});
+
+btnCerrar.addEventListener('click', () => {
+  limpiarFormularioCompleto();
+  window.close();
 });
 
 function mostrarEstado(mensaje, tipo) {
@@ -193,10 +261,17 @@ async function publicarCommitUnico(token, fotoBase64, texto) {
     method: 'PATCH',
     body: JSON.stringify({ sha: nuevoCommit.sha })
   });
+
+  return nuevoCommit.sha;
 }
 
 btnPublicar.addEventListener('click', async () => {
-  if (enviando) return;
+  if (estadoApp === 'PUBLICADO') {
+    window.location.href = URL_PRODUCCION;
+    return;
+  }
+
+  if (estadoApp !== 'EDITANDO') return;
 
   const token = inputToken.value.trim();
   const file = archivoSeleccionado;
@@ -208,8 +283,8 @@ btnPublicar.addEventListener('click', async () => {
   }
   if (!file && !texto) return;
 
-  enviando = true;
-  btnPublicar.disabled = true;
+  estadoApp = 'PUBLICANDO';
+  sincronizarInterfaz();
   btnPublicar.textContent = '⏳ Subiendo... No cierres';
   mostrarEstado('Preparando y enviando a la web...', 'info');
 
@@ -219,31 +294,53 @@ btnPublicar.addEventListener('click', async () => {
       fotoBase64 = await optimizarImagenBase64(file);
     }
 
-    await publicarCommitUnico(token, fotoBase64, texto);
+    const commitSha = await publicarCommitUnico(token, fotoBase64, texto);
 
     localStorage.setItem(STORAGE_KEY, token);
     cajaToken.style.display = 'none';
     btnCambiarToken.style.display = 'block';
 
-    let segundos = 33;
-    mostrarEstado(`✅ ¡Publicado! Repasa tu anuncio; abriendo la web en ${segundos}s...`, 'ok');
+    let transcurridos = 0;
+    mostrarEstado(`✅ ¡Enviado! Repasa tu anuncio mientras se publica (0s)...`, 'ok');
+    btnPublicar.textContent = '⏳ Publicando (0s)...';
 
-    const intervalo = setInterval(() => {
-      segundos--;
-      btnPublicar.textContent = `Abriendo web en ${segundos}s...`;
-      mostrarEstado(`✅ ¡Publicado! Repasa tu anuncio; abriendo la web en ${segundos}s...`, 'ok');
+    intervaloVigilante = setInterval(async () => {
+      transcurridos++;
+      btnPublicar.textContent = `⏳ Publicando (${transcurridos}s)...`;
 
-      if (segundos <= 0) {
-        clearInterval(intervalo);
-        window.location.href = URL_PRODUCCION;
+      if (transcurridos <= 33) {
+        mostrarEstado(`✅ ¡Enviado! Repasa tu anuncio mientras se publica (${transcurridos}s)...`, 'ok');
+      } else {
+        btnCerrar.disabled = false;
+        btnLimpiar.textContent = 'Modificar';
+        mostrarEstado(
+          `⏳ Parece estar tardando más de lo debido (${transcurridos}s). Puedes cerrar tu aplicación y ya te avisaremos cuando esté publicado.`,
+          'info'
+        );
+      }
+
+      if (transcurridos % 5 === 0) {
+        try {
+          const runsData = await ghFetch(`/actions/runs?branch=${BRANCH}&per_page=10`, token);
+          const misRuns = runsData.workflow_runs.filter((r) => r.head_sha === commitSha);
+
+          if (misRuns.length > 0 && misRuns.every((r) => r.status === 'completed')) {            
+            clearInterval(intervaloVigilante);
+            intervaloVigilante = null;
+            estadoApp = 'PUBLICADO';
+            sincronizarInterfaz();
+            mostrarEstado('🎉 ¡Publicado correctamente! Ya puedes verlo en la web o modificarlo si ves algún fallo.', 'ok');
+          }
+        } catch (e) {
+          console.warn('Reintentando lectura de Actions...', e);
+        }
       }
     }, 1000);
 
   } catch (err) {
     console.error(err);
-    enviando = false;
-    btnPublicar.textContent = 'Publicar en la web';
-    actualizarEstadoBoton();
+    estadoApp = 'EDITANDO';
+    sincronizarInterfaz();
 
     if (err.message.includes('Bad credentials') || err.message.includes('401')) {
       localStorage.removeItem(STORAGE_KEY);
@@ -264,7 +361,6 @@ function textoABase64(str) {
   return btoa(bin);
 }
 
-// Registrar service worker para PWA
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js');
