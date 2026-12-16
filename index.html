@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -20,6 +21,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
+
 <body>
   <main class="app">
     <header>
@@ -38,12 +40,14 @@
       <div class="foto-acciones">
         <label for="camara" class="btn-foto" id="labelCamara" aria-label="Hacer foto">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            <path
+              d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
           </svg>
         </label>
         <label for="foto" class="btn-foto" id="labelFoto" aria-label="Elegir de galería">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+            <path
+              d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
           </svg>
         </label>
       </div>
@@ -63,12 +67,14 @@
     <div id="estado" role="status"></div>
 
     <div class="acciones-principales">
-      <button id="btnPublicar" type="button">Publicar en la web</button>
-      <button id="btnLimpiar" type="button" class="btn-secundario">Limpiar formulario</button>
-      <button id="btnCerrar" type="button" class="btn-cerrar">Cerrar aplicación</button>
+      <button type="button" id="btnPublicar" disabled>Publicar en la web</button>
+      <button type="button" id="btnNotificar" class="btn-notificar">🔔 Enviar notificación</button>
+      <button type="button" id="btnLimpiar" class="btn-secundario" disabled>Limpiar formulario</button>
+      <button type="button" id="btnCerrar" class="btn-cerrar">Cerrar aplicación</button>
     </div>
 
     <span class="config-link" id="btnCambiarToken">Cambiar clave de acceso</span>
   </main>
 </body>
+
 </html>

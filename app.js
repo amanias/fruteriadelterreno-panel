@@ -18,6 +18,7 @@ const btnLimpiar = document.getElementById('btnLimpiar');
 const btnCerrar = document.getElementById('btnCerrar');
 const estado = document.getElementById('estado');
 const btnCambiarToken = document.getElementById('btnCambiarToken');
+const btnNotificar = document.getElementById('btnNotificar');
 
 let estadoApp = 'INICIAL'; // INICIAL | EDITANDO | PUBLICANDO | PUBLICADO
 let archivoSeleccionado = null;
@@ -45,11 +46,14 @@ function sincronizarInterfaz() {
     if (hayContenido) {
       estadoApp = 'EDITANDO';
       btnPublicar.disabled = false;
+      btnNotificar.disabled = true;
       btnLimpiar.disabled = false;
       btnCerrar.disabled = true;
     } else {
       estadoApp = 'INICIAL';
       btnPublicar.disabled = true;
+      btnNotificar.textContent = '🔔 Enviar notificación';
+      btnNotificar.disabled = false;
       btnLimpiar.disabled = true;
       btnCerrar.disabled = false;
     }
@@ -57,6 +61,7 @@ function sincronizarInterfaz() {
     bloquearCampos(true);
     btnPublicar.classList.remove('btn-ver-web');
     btnPublicar.disabled = true;
+    btnNotificar.disabled = true;
     btnLimpiar.textContent = 'Limpiar formulario';
     btnLimpiar.disabled = true;
     btnCerrar.disabled = true;
@@ -65,6 +70,8 @@ function sincronizarInterfaz() {
     btnPublicar.classList.add('btn-ver-web');
     btnPublicar.textContent = '👀 Ver en la web';
     btnPublicar.disabled = false;
+    btnNotificar.textContent = '🔔 Enviar notificación';
+    btnNotificar.disabled = false;
     btnLimpiar.textContent = 'Modificar';
     btnLimpiar.disabled = false;
     btnCerrar.disabled = false;
@@ -141,7 +148,15 @@ btnLimpiar.addEventListener('click', () => {
 
 btnCerrar.addEventListener('click', () => {
   limpiarFormularioCompleto();
-  window.close();
+
+  const esAppInstalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (esAppInstalada || esMovil) {
+    window.close();
+  } else {
+    window.location.href = URL_PRODUCCION;
+  }
 });
 
 function mostrarEstado(mensaje, tipo) {
@@ -199,6 +214,7 @@ async function ghFetch(endpoint, token, options = {}) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.message || `Error HTTP ${res.status}`);
   }
+  if (res.status === 204) return null;
   return res.json();
 }
 
@@ -359,8 +375,37 @@ function textoABase64(str) {
   return btoa(bin);
 }
 
+btnNotificar.addEventListener('click', async () => {
+  const token = inputToken.value.trim();
+
+  if (!token) {
+    cajaToken.style.display = 'block';
+    return mostrarEstado('⚠️ Introduce primero la clave de autorización.', 'err');
+  }
+
+  btnNotificar.disabled = true;
+  btnNotificar.textContent = '⏳ Enviando aviso...';
+  mostrarEstado('Enviando notificación a los clientes...', 'info');
+
+  try {
+    await ghFetch('/actions/workflows/notificar.yml/dispatches', token, {
+      method: 'POST',
+      body: JSON.stringify({ ref: BRANCH })
+    });
+
+    btnNotificar.textContent = '✅ Notificación enviada';
+    mostrarEstado('🔔 ¡Notificación enviada! En unos segundos llegará a los móviles.', 'ok');
+  } catch (err) {
+    console.error(err);
+    btnNotificar.textContent = '🔔 Enviar notificación';
+    btnNotificar.disabled = false;
+    mostrarEstado('❌ Error al notificar: ' + err.message, 'err');
+  }
+});
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js');
   });
 }
+
