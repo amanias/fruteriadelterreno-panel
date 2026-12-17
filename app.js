@@ -110,6 +110,14 @@ btnCambiarToken.addEventListener('click', () => {
   inputToken.focus();
 });
 
+function guardarTokenSiValido(token) {
+  const limpio = token.trim();
+  if (!limpio || localStorage.getItem(STORAGE_KEY) === limpio) return;
+  localStorage.setItem(STORAGE_KEY, limpio);
+  cajaToken.style.display = 'none';
+  btnCambiarToken.style.display = 'block';
+}
+
 inputTexto.addEventListener('input', () => {
   if (estadoApp === 'INICIAL' || estadoApp === 'EDITANDO') {
     sincronizarInterfaz();
@@ -147,6 +155,7 @@ btnLimpiar.addEventListener('click', () => {
 });
 
 btnCerrar.addEventListener('click', () => {
+  guardarTokenSiValido(inputToken.value);
   limpiarFormularioCompleto();
 
   const esAppInstalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -312,9 +321,7 @@ btnPublicar.addEventListener('click', async () => {
 
     const commitSha = await publicarCommitUnico(token, fotoBase64, texto);
 
-    localStorage.setItem(STORAGE_KEY, token);
-    cajaToken.style.display = 'none';
-    btnCambiarToken.style.display = 'block';
+    guardarTokenSiValido(token);
 
     let transcurridos = 0;
     mostrarEstado(`✅ ¡Enviado! Repasa tu anuncio mientras se publica.`, 'ok');
@@ -393,6 +400,7 @@ btnNotificar.addEventListener('click', async () => {
       body: JSON.stringify({ ref: BRANCH })
     });
 
+    guardarTokenSiValido(token);
     btnNotificar.textContent = '✅ Notificación enviada';
     mostrarEstado('🔔 ¡Notificación enviada! En unos segundos llegará a los móviles.', 'ok');
   } catch (err) {
@@ -408,4 +416,3 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./service-worker.js');
   });
 }
-
