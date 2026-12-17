@@ -158,10 +158,9 @@ btnCerrar.addEventListener('click', () => {
   guardarTokenSiValido(inputToken.value);
   limpiarFormularioCompleto();
 
-  const esAppInstalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-  if (esAppInstalada || esMovil) {
+  if (esMovil) {
     window.close();
   } else {
     window.location.href = URL_PRODUCCION;
