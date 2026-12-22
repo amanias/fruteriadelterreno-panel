@@ -1,0 +1,7 @@
+1º Buscamos la foto del fondo queremos.
+2º Elegimos los productos a anviar con sus precios en el archivo envios.html
+3º Ejecutamos la pagina web en local envios.html
+4º Cargamos el fondo con la foto seleccionada.
+5º Una vez comprobado todo genial pues damos a descargar la foto base a publicar en las RRSS
+6º Con ayuda del script de linuex envios.sh pues se generan las 7 fotos necesarias
+7º Copiamos todas las fotos y la descripción necesaria en la web de producción fruteriadelterreno.com
