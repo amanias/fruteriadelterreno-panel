@@ -334,7 +334,7 @@ btnPublicar.addEventListener('click', async () => {
         btnCerrar.disabled = false;
         btnLimpiar.textContent = 'Modificar';
         mostrarEstado(
-          '⏳ ¡Parece los servidores están lentos!!!\n\nPuedes cerrar tu aplicación y enviar la notificación cuando esté publicado.',
+          '⏳ ¡Parece que los servidores están lentos!!!\n\nPuedes cerrar tu aplicación y enviar la notificación cuando esté publicado.',
           'info'
         );
       }
